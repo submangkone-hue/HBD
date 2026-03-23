@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday!</title>
+<link href="https://fonts.googleapis.com/css2?family=Itim&family=Mali:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+    body {
+        background-color: #ffeef2;
+        font-family: 'Itim', cursive;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        text-align: center;
+    }
+    
+    .card {
+        background: white;
+        padding: 35px;
+        border-radius: 30px;
+        box-shadow: 0 15px 35px rgba(255, 107, 129, 0.2);
+        max-width: 420px;
+        width: 90%;
+        position: relative;
+        transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    h1, h2, h3 { 
+        font-family: 'Mali', cursive; 
+        font-weight: 700;
+        color: #ff6b81;
+        text-shadow: 1px 1px 5px rgba(255, 107, 129, 0.3);
+    }
+
+    h1 { font-size: 2rem; margin-bottom: 15px; }
+    p { color: #666; font-size: 1.1rem; line-height: 1.5; }
+
+    .img-container img {
+        width: 160px;
+        border-radius: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn-container {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 25px;
+    }
+
+    button {
+        font-family: 'Itim', cursive;
+        padding: 12px 28px;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-pink { 
+        background-color: #ff8fa3; 
+        color: white; 
+        box-shadow: 0 4px 15px rgba(255, 143, 163, 0.4);
+    }
+    .btn-gray { background-color: #eee; color: #777; }
+
+    button:hover { 
+        transform: scale(1.1); 
+        filter: brightness(1.05);
+    }
+
+    #modal {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 30px;
+        border-radius: 25px;
+        box-shadow: 0 0 60px rgba(0,0,0,0.15);
+        z-index: 10;
+        width: 85%;
+        max-width: 400px;
+        animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes popIn {
+        from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+        to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    .overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(255, 238, 242, 0.6);
+        z-index: 5;
+        backdrop-filter: blur(4px); 
+    }
+
+    .hidden { display: none; opacity: 0; }
+
+    #typewriter {
+        text-align: left;
+        font-family: 'Mali', cursive;
+        font-size: 15px;
+        color: #555;
+        line-height: 1.7;
+        min-height: 180px;
+        white-space: pre-wrap;
+        margin: 15px 0;
+    }
+</style>
+</head>
+<body>
+<div id="page1" class="card">
+    <div class="img-container">
+        <img src="Minny.jpg" alt="Cake">
+    </div>
+    <h1>Happy Birthday <br><span style="color: #ff4757;">my baby!</span></h1>
+    <p>Click the next button! (｡♡‿♡｡)</p>
+    <button class="btn-pink" onclick="startMusic(); playClick(); showPage(2)">Next!! ♪ ♫</button>
+</div>
+
+<div id="page2" class="card hidden">
+    <div class="img-container">
+        <img src="Letter.avif" alt="Letter">
+    </div>
+    <p>Do you want to open it? ٩(◕‿◕)۶</p>
+    <div class="btn-container">
+        <button class="btn-pink" onclick="playClick(); openModal()">Open it</button>
+        <button class="btn-gray" onclick="playClick(); showSadPage()">No ty</button>
+    </div>
+</div>
+<div id="page3" class="card hidden">
+    <div class="img-container">
+        <img src="Ahhh.jpg" alt="Sad">
+    </div>
+    <h2>Aww.. Let's try again?</h2>
+    <p>PLEASEEE?</p>
+    <button class="btn-pink" onclick="playClick(); showPage(1)">Again..?</button>
+</div>
+<div id="overlay" class="overlay"></div>
+<div id="modal">
+    <h3>A message for you! 💌</h3>
+    <hr style="border: 0.5px solid #ffeef2;">
+    <div id="typewriter"></div>
+    <button class="btn-gray" onclick="playClick(); closeModal()">Close</button>
+</div>
+<audio id="clickSound" src="click.wav" preload="auto"></audio>
+<audio id="audioHappy" src="happy.mp3"></audio>
+<audio id="audioSad" src="sad.mp3"></audio>
+<audio id="bgmVideo" src="music2.mp3" preload="auto"></audio>
+<script>
+let musicStarted = false;
+const bgm = document.getElementById('bgmVideo');
+
+const messageText = `Today is your special day! Even though this gift is a bit late, it comes with all my heart. 
+
+Thank you for being such a wonderful part of my life. Though we’ve known each other only for a short time and haven't talked that much, I'm truly grateful to have met you.
+
+I wanted to make this little gift just for you. Wishing you endless happiness and may your days be filled with plenty of smiles! ❤️`;
+
+function playClick() {
+    const audio = document.getElementById('clickSound');
+    audio.currentTime = 0;
+    audio.play().catch(e => {});
+}
+
+function startMusic() {
+    if (!musicStarted) {
+        bgm.volume = 0.4;
+        bgm.play();
+        musicStarted = true;
+        bgm.addEventListener('timeupdate', function() {
+            const buffer = 0.15; 
+            if (this.currentTime > this.duration - buffer) {
+                this.currentTime = 0;
+                this.play();
+            }
+        });
+    }
+}
+
+function showPage(pageNumber) {
+    document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+    const targetPage = document.getElementById('page' + pageNumber);
+    targetPage.classList.remove('hidden');
+}
+
+function openModal() {
+    document.getElementById('modal').style.display = 'block';
+    document.getElementById('overlay').style.display = 'block';
+    document.getElementById('audioHappy').play();
+
+    confetti({
+        particleCount: 150,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#ff8fa3', '#ff4757', '#ffffff']
+    });
+
+    typeWriter();
+}
+
+function typeWriter() {
+    let i = 0;
+    const speed = 45; 
+    const element = document.getElementById("typewriter");
+    element.innerHTML = ""; 
+
+    function typing() {
+        if (i < messageText.length) {
+            element.innerHTML += messageText.charAt(i);
+            i++;
+            setTimeout(typing, speed);
+        }
+    }
+    typing();
+}
+
+function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+    document.getElementById('overlay').style.display = 'none';
+}
+
+function showSadPage() {
+    showPage(3);
+    document.getElementById('audioSad').play();
+}
+</script>
+</body>
+</html>
